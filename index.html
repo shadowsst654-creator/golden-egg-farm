@@ -12,21 +12,22 @@
       --card-white: #FFFFFF;
       --btn-gold: #D39B43;
       --btn-orange: #F39200;
+      --btn-green: #28B463;
       --btn-mint: #A8DFB9;
       --text-dark: #2B2620;
       --text-muted: #7C7365;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: var(--bg-cream); color: var(--text-dark); padding-bottom: 80px; user-select: none; }
+    body { background-color: var(--bg-cream); color: var(--text-dark); padding-bottom: 85px; user-select: none; }
 
+    /* Header */
     .top-bar {
       background-color: var(--header-olive);
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: white;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -36,52 +37,119 @@
       width: 36px; height: 36px; border-radius: 50%;
       background: #6BCB77; border: 2px solid white;
       display: flex; align-items: center; justify-content: center;
-      font-weight: bold; font-size: 18px;
+      font-weight: 800; font-size: 18px; color: white;
     }
-    .brand-title h1 { font-size: 16px; font-weight: 700; color: #1E2418; }
+    .brand-title h1 { font-size: 16px; font-weight: 800; color: #1E2418; }
     .brand-title p { font-size: 11px; color: #2F3826; }
     .balance-pill {
       background: white; color: var(--text-dark);
       padding: 5px 6px 5px 12px; border-radius: 20px;
       display: flex; align-items: center; gap: 8px;
-      font-weight: 700; font-size: 14px;
+      font-weight: 800; font-size: 14px;
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      cursor: pointer;
     }
     .balance-plus {
       background: #28C76F; color: white;
       width: 22px; height: 22px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 16px; cursor: pointer;
+      font-size: 16px; font-weight: bold;
     }
 
     .container { padding: 14px; max-width: 480px; margin: 0 auto; }
     .section { display: none; }
     .section.active { display: block; }
 
-    .farm-banner {
-      background: linear-gradient(180deg, #56C53A 0%, #2C8C1B 100%);
-      border-radius: 16px; height: 95px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 46px; border: 3px solid white;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    /* ESCENARIO VISUAL DE LA GRANJA */
+    .farm-scene {
+      position: relative;
+      height: 175px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 14px;
+      background: linear-gradient(180deg, #1A2A6C 0%, #3A6073 48%, #38A832 48%, #217A1C 100%);
     }
-    .sell-btn {
-      width: 100%; background: var(--btn-mint); border: none;
-      border-radius: 14px; padding: 14px; cursor: pointer;
-      color: #1D4D2B; transition: transform 0.1s;
+    .scene-moon {
+      position: absolute; top: 12px; right: 16px;
+      font-size: 30px; filter: drop-shadow(0 0 8px rgba(255,255,200,0.8));
     }
-    .sell-btn:active { transform: scale(0.98); }
-    .sell-btn h2 { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
-    .sell-btn p { font-size: 13px; font-weight: 600; margin-top: 2px; }
-    .min-sell-note { text-align: center; font-size: 11px; font-weight: 600; margin: 8px 0 14px; color: var(--text-dark); }
+    .scene-barn {
+      position: absolute; top: 24px; left: 14px;
+      font-size: 56px; z-index: 2;
+    }
+    .scene-fence {
+      position: absolute; top: 68px; left: 0; right: 0;
+      height: 16px;
+      background: repeating-linear-gradient(90deg, #A0522D 0px, #A0522D 14px, transparent 14px, transparent 22px);
+      border-top: 3px solid #8B4513;
+      border-bottom: 3px solid #8B4513;
+      z-index: 1;
+    }
+    /* Caja EN EL NIDO */
+    .nest-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+      z-index: 10;
+    }
+    .nest-icon {
+      background: #FFF3D6; border-radius: 8px;
+      width: 32px; height: 32px; display: flex;
+      align-items: center; justify-content: center; font-size: 20px;
+    }
+    .nest-info span { display: block; font-size: 9px; font-weight: 800; color: var(--text-muted); }
+    .nest-info strong { display: block; font-size: 15px; font-weight: 800; color: var(--text-dark); line-height: 1.1; }
+    .nest-info small { display: block; font-size: 10px; font-weight: 700; color: #28B463; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    /* Gallinas dentro del corral */
+    .coop-chickens {
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      height: 75px; z-index: 5;
+      display: flex; align-items: flex-end; justify-content: center;
+      flex-wrap: wrap; gap: 6px;
+    }
+    .coop-bird {
+      font-size: 38px;
+      filter: drop-shadow(0 4px 3px rgba(0,0,0,0.35));
+      animation: peck 2.2s infinite ease-in-out;
+      display: inline-block;
+    }
+    .coop-bird.sleeping {
+      filter: grayscale(0.4) brightness(0.8);
+      animation: none;
+      position: relative;
+    }
+    .coop-bird.sleeping::after {
+      content: "💤"; font-size: 14px; position: absolute; top: -6px; right: -4px;
+    }
+    @keyframes peck {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-4px) rotate(-6deg); }
+      70% { transform: translateY(2px) rotate(8deg); }
+    }
+
+    /* Botón Vender */
+    .sell-btn {
+      width: 100%; background: var(--btn-green); border: none;
+      border-radius: 14px; padding: 13px; cursor: pointer;
+      color: white; box-shadow: 0 3px 8px rgba(40, 180, 99, 0.3);
+    }
+    .sell-btn.empty { background: var(--btn-mint); color: #1D4D2B; box-shadow: none; }
+    .sell-btn h2 { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+    .sell-btn p { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .min-sell-note { text-align: center; font-size: 11px; font-weight: 600; margin: 7px 0 12px; color: var(--text-dark); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .stat-card {
       background: var(--card-white); padding: 10px; border-radius: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
     .stat-card span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-    .stat-card strong { display: block; font-size: 15px; margin-top: 4px; }
+    .stat-card strong { display: block; font-size: 15px; margin-top: 3px; }
 
     .card {
       background: var(--card-white); border-radius: 14px; padding: 14px;
@@ -92,7 +160,7 @@
     .feeder-icon { font-size: 34px; }
     .btn-orange {
       background: var(--btn-orange); color: white; border: none;
-      padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;
+      padding: 10px 15px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
     .progress-bar { height: 8px; background: #F0E6D2; border-radius: 6px; margin-top: 12px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--btn-orange); width: 0%; transition: width 0.3s; }
@@ -110,8 +178,9 @@
       width: 100%; padding: 12px; border-radius: 10px; border: none;
       background: #28C76F; color: white; font-weight: 700; cursor: pointer;
     }
-    .btn-claim:disabled { background: #CFCBC2; cursor: not-allowed; }
+    .btn-claim:disabled { background: #CFCBC2; color: #6E6A63; cursor: not-allowed; }
 
+    /* Sub-tabs (Tienda & Wallet) */
     .sub-tabs { display: flex; background: #EFE8D8; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
     .sub-tab {
       flex: 1; text-align: center; padding: 8px; border-radius: 9px;
@@ -119,6 +188,7 @@
     }
     .sub-tab.active { background: white; color: var(--btn-orange); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
+    /* Tienda */
     .chickens-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .chicken-card {
       background: white; border-radius: 14px; padding: 12px; text-align: center;
@@ -147,6 +217,54 @@
     }
     .corn-item .btn-buy { width: auto; padding: 9px 16px; }
 
+    /* WALLET */
+    .wallet-banner {
+      background: linear-gradient(135deg, #D99B38 0%, #B8791E 100%);
+      color: white; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    }
+    .wallet-banner span { font-size: 11px; font-weight: 700; opacity: 0.9; text-transform: uppercase; }
+    .wallet-banner h2 { font-size: 28px; font-weight: 800; margin: 2px 0; }
+    .wallet-banner p { font-size: 12px; opacity: 0.95; }
+
+    .coin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 14px; }
+    .coin-btn {
+      background: #FAF6EC; border: 2px solid #EAE2D3; border-radius: 12px;
+      padding: 8px 4px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .coin-btn.active { border-color: var(--btn-orange); background: #FFF8EB; }
+    .coin-btn small { display: block; font-size: 10px; color: var(--text-muted); font-weight: 600; }
+
+    .input-box {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1.5px solid #E2D9C8; background: #FAF6EC;
+      font-size: 14px; font-weight: 700; margin: 6px 0 10px; outline: none;
+    }
+    .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      background: #F4EFE4; border: none; padding: 8px; border-radius: 8px;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .copy-field {
+      background: #FAF6EC; border: 1px solid #E5DEC9; border-radius: 10px;
+      padding: 10px; display: flex; justify-content: space-between; align-items: center;
+      margin: 6px 0 10px; font-size: 12px; font-weight: 700; word-break: break-all;
+    }
+    .copy-mini {
+      background: #EFE8D8; border: none; padding: 6px 10px; border-radius: 8px;
+      font-weight: 700; cursor: pointer; margin-left: 8px; flex-shrink: 0;
+    }
+
+    /* AMIGOS */
+    .ref-banner {
+      background: linear-gradient(180deg, #E8B85C 0%, #D49B3B 100%);
+      border-radius: 16px; padding: 16px; text-align: center; color: #2B2620; margin-bottom: 12px;
+    }
+    .ref-comm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; text-align: center; }
+    .ref-comm-card { background: white; border-radius: 12px; padding: 10px 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .ref-comm-card strong { display: block; color: var(--btn-orange); font-size: 15px; margin-bottom: 2px; }
+    .ref-comm-card span { font-size: 10px; color: var(--text-muted); line-height: 1.2; display: block; }
+
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: white;
       display: flex; justify-content: space-around; padding: 8px 0 12px;
@@ -159,6 +277,7 @@
 </head>
 <body>
 
+  <!-- Header -->
   <div class="top-bar">
     <div class="brand">
       <div class="brand-logo">G</div>
@@ -174,12 +293,31 @@
   </div>
 
   <div class="container">
+    <!-- TAB 1: GRANJA -->
     <div id="tab-granja" class="section active">
-      <div class="farm-banner">🐓 🐥 🐔</div>
+      <!-- Escenario Visual de Granja con gallinas dentro -->
+      <div class="farm-scene">
+        <div class="nest-badge">
+          <div class="nest-icon">🥚</div>
+          <div class="nest-info">
+            <span>EN EL NIDO</span>
+            <strong id="nest-eggs">0</strong>
+            <small>≈ $<span id="nest-usd">0.0000</span></small>
+          </div>
+        </div>
+        <div class="scene-moon">🌕</div>
+        <div class="scene-barn">🏚️</div>
+        <div class="scene-fence"></div>
+        <div class="coop-chickens" id="coop-chickens">
+          <span style="color: white; font-size: 12px; font-weight: 700; background: rgba(0,0,0,0.45); padding: 4px 10px; border-radius: 10px;">
+            Compra gallinas en la Tienda para verlas aquí
+          </span>
+        </div>
+      </div>
 
-      <button class="sell-btn" onclick="sellEggs()">
+      <button id="btn-sell-eggs" class="sell-btn empty" onclick="sellEggs()">
         <h2>VENDER HUEVOS</h2>
-        <p>🥚 <span id="ui-eggs">0</span> → +$<span id="ui-eggs-usd">0.00</span></p>
+        <p>🥚 <span id="ui-eggs">0</span> → +$<span id="ui-eggs-usd">0.0000</span></p>
       </button>
       <div class="min-sell-note">Vende desde 1,000 huevos</div>
 
@@ -201,14 +339,14 @@
       <div class="card">
         <div class="feeder-row">
           <div class="feeder-info">
-            <div class="feeder-icon">🌽</div>
+            <div class="feeder-icon">🧺</div>
             <div>
               <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">COMEDERO</span>
               <h3 id="ui-corn" style="font-size: 20px;">0</h3>
-              <span id="ui-corn-status" style="font-size: 12px; color: var(--text-muted);">Vacío</span>
+              <span id="ui-corn-time" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Vacío</span>
             </div>
           </div>
-          <button class="btn-orange" onclick="openCornShop()">Dar de comer</button>
+          <button class="btn-orange" onclick="openCornShop()">Comprar maíz</button>
         </div>
         <div class="progress-bar"><div id="ui-corn-bar" class="progress-fill"></div></div>
       </div>
@@ -226,6 +364,7 @@
       </div>
     </div>
 
+    <!-- TAB 2: TIENDA -->
     <div id="tab-tienda" class="section">
       <div class="sub-tabs">
         <div id="subtab-gallinas" class="sub-tab active" onclick="switchSubTab('gallinas')">Gallinas</div>
@@ -240,229 +379,71 @@
       </div>
 
       <div id="shop-maiz" style="display: none;">
-        <div id="corn-list"></div>
-      </div>
-    </div>
-
-    <div id="tab-wallet" class="section">
-      <div class="card">
-        <h3>Tu Billetera</h3>
-        <p style="font-size: 13px; color: var(--text-muted); margin: 6px 0 14px;">Deposita saldo de prueba o prepara tu pasarela de pagos.</p>
-        <button class="btn-buy" style="background: #28C76F; margin-bottom: 8px;" onclick="depositDemo()">+ Simular Depósito ($10.00)</button>
-        <button class="btn-buy" style="background: var(--text-dark);" onclick="withdrawDemo()">Retirar Ganancias</button>
-      </div>
-    </div>
-
-    <div id="tab-amigos" class="section">
-      <div class="card">
-        <h3>Invita Amigos</h3>
-        <p style="font-size: 13px; color: var(--text-muted); margin: 6px 0 14px;">Comparte tu enlace para invitar jugadores a tu granja.</p>
-        <button class="btn-orange" style="width: 100%;" onclick="shareLink()">Compartir enlace de invitación</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="bottom-nav">
-    <div class="nav-item active" onclick="switchTab('granja', this)">
-      <span class="nav-icon">🏠</span>Granja
-    </div>
-    <div class="nav-item" onclick="switchTab('tienda', this)">
-      <span class="nav-icon">🧺</span>Tienda
-    </div>
-    <div class="nav-item" onclick="switchTab('wallet', this)">
-      <span class="nav-icon">👛</span>Wallet
-    </div>
-    <div class="nav-item" onclick="switchTab('amigos', this)">
-      <span class="nav-icon">🐥</span>Amigos
-    </div>
-  </div>
-
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) tg.expand();
-
-    const CHICKENS = [
-      { id: 'chick', name: 'Little Chick', emoji: '🐥', price: 0.50, eggsDay: 2000, roi: '4%' },
-      { id: 'speckled', name: 'Speckled Hen', emoji: '🐔', price: 1.00, eggsDay: 6000, roi: '6%' },
-      { id: 'leghorn', name: 'Brown Leghorn', emoji: '🐓', price: 2.50, eggsDay: 22500, roi: '9%' },
-      { id: 'silkie', name: 'Silkie', emoji: '🐩', price: 5.00, eggsDay: 45000, roi: '9%' },
-      { id: 'rhode', name: 'Rhode Island Red', emoji: '🦃', price: 10.00, eggsDay: 100000, roi: '10%' },
-      { id: 'plymouth', name: 'Plymouth Rock', emoji: '🦅', price: 25.00, eggsDay: 275000, roi: '11%' },
-      { id: 'queen', name: 'Barnyard Queen', emoji: '👑', price: 50.00, eggsDay: 600000, roi: '12%' },
-      { id: 'maran', name: 'Copper Maran', emoji: '🔥', price: 100.00, eggsDay: 1200000, roi: '12%' },
-      { id: 'polish', name: 'Crested Polish', emoji: '🎩', price: 250.00, eggsDay: 3250000, roi: '13%' },
-      { id: 'diamond', name: 'Diamond Hen', emoji: '💎', price: 500.00, eggsDay: 6500000, roi: '13%' },
-      { id: 'phoenix', name: 'Royal Phoenix', emoji: '🐦‍🔥', price: 1000.00, eggsDay: 14000000, roi: '14%' },
-      { id: 'goose', name: 'Golden Goose', emoji: '🦢', price: 2500.00, eggsDay: 37500000, roi: '15%' }
-    ];
-
-    const CORN_PACKS = [
-      { name: 'Corn Bag', amount: 60000, price: 0.50 },
-      { name: 'Corn Sack', amount: 275000, price: 1.60 },
-      { name: 'Corn Big Sack', amount: 650000, price: 4.00 },
-      { name: 'Corn Silo', amount: 4000000, price: 15.00 }
-    ];
-
-    let state = {
-      balance: 1.50,
-      eggs: 0,
-      corn: 0,
-      owned: {},
-      dailyClaimed: false
-    };
-
-    function renderShop() {
-      const cList = document.getElementById('chickens-list');
-      cList.innerHTML = CHICKENS.map(c => {
-        const count = state.owned[c.id] || 0;
-        const usdDay = (c.eggsDay / 100000).toFixed(2);
-        return `
-          <div class="chicken-card">
-            ${count > 0 ? `<div class="badge-count">x${count}</div>` : ''}
-            <div class="badge-roi">${c.roi}/día</div>
-            <div class="chicken-img">${c.emoji}</div>
-            <h3>${c.name}</h3>
-            <div class="chicken-prod">🥚 ${c.eggsDay.toLocaleString()}/día</div>
-            <div class="chicken-usd">≈ $${usdDay}/día</div>
-            <button class="btn-buy" onclick="buyChicken('${c.id}')">$${c.price.toFixed(2)}</button>
+        <div class="card" style="padding: 12px;">
+          <div class="feeder-row">
+            <div class="feeder-info">
+              <div class="feeder-icon">🧺</div>
+              <div>
+                <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">COMEDERO</span>
+                <h3 id="shop-corn-qty" style="font-size: 18px;">0</h3>
+                <span id="shop-corn-time" style="font-size: 12px; font-weight: 700; color: var(--btn-orange);">Vacío</span>
+              </div>
+            </div>
           </div>
-        `;
-      }).join('');
-
-      const mList = document.getElementById('corn-list');
-      mList.innerHTML = CORN_PACKS.map((p, idx) => `
-        <div class="corn-item">
-          <div>
-            <h4>${p.name}</h4>
-            <p style="color: var(--btn-orange); font-weight: 700; font-size: 13px;">+🌽 ${p.amount.toLocaleString()}</p>
-          </div>
-          <button class="btn-buy" onclick="buyCorn(${idx})">$${p.price.toFixed(2)}</button>
         </div>
-      `).join('');
-    }
+        <div id="corn-list"></div>
+        <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">
+          Las gallinas comen maíz mientras ponen. Sin maíz no hay huevos: mantén el comedero lleno.
+        </p>
+      </div>
+    </div>
 
-    function renderStreak() {
-      const grid = document.getElementById('streak-grid');
-      let html = '';
-      for (let i = 1; i <= 7; i++) {
-        html += `<div class="streak-day">Día ${i}<br>🌽<br><b>5,000</b></div>`;
-      }
-      grid.innerHTML = html;
-    }
+    <!-- TAB 3: WALLET -->
+    <div id="tab-wallet" class="section">
+      <div class="wallet-banner">
+        <span>SALDO</span>
+        <h2 id="wallet-balance">$1.5000</h2>
+        <p>Retirable: $<span id="wallet-withdrawable">0.0000</span></p>
+      </div>
 
-    function buyChicken(id) {
-      const chicken = CHICKENS.find(c => c.id === id);
-      if (state.balance < chicken.price) return alert('Saldo insuficiente. Deposita en Wallet.');
-      state.balance -= chicken.price;
-      state.owned[id] = (state.owned[id] || 0) + 1;
-      updateUI();
-      renderShop();
-    }
+      <div class="sub-tabs">
+        <div id="wtab-recargar" class="sub-tab active" onclick="switchWalletTab('recargar')">Recargar</div>
+        <div id="wtab-retirar" class="sub-tab" onclick="switchWalletTab('retirar')">Retirar</div>
+      </div>
 
-    function buyCorn(idx) {
-      const pack = CORN_PACKS[idx];
-      if (state.balance < pack.price) return alert('Saldo insuficiente.');
-      state.balance -= pack.price;
-      state.corn += pack.amount;
-      updateUI();
-    }
+      <!-- Recargar -->
+      <div id="wallet-recargar">
+        <div class="card">
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">MONEDA</span>
+          <div class="coin-grid">
+            <div class="coin-btn active" onclick="selectCoin('GRAM', 1.073, this)">💎 GRAM<small>TON</small></div>
+            <div class="coin-btn" onclick="selectCoin('USDT', 1.0, this)">💵 USDT<small>TON</small></div>
+            <div class="coin-btn" onclick="selectCoin('TRX', 3.43, this)">🔺 TRX<small>TON</small></div>
+          </div>
 
-    function claimDailyCorn() {
-      if (state.dailyClaimed) return;
-      state.corn += 5000;
-      state.dailyClaimed = true;
-      const btn = document.getElementById('btn-daily-corn');
-      btn.disabled = true;
-      btn.innerText = 'Reclamado hoy ✔';
-      updateUI();
-    }
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">IMPORTE (USD)</span>
+          <input id="deposit-amount" class="input-box" type="number" value="3" min="3" oninput="updateDepositCalc()">
 
-    function sellEggs() {
-      if (state.eggs < 1000) return alert('Necesitas al menos 1,000 huevos para vender.');
-      const earned = state.eggs / 100000;
-      state.balance += earned;
-      state.eggs = 0;
-      updateUI();
-    }
+          <div class="preset-row">
+            <button class="preset-btn" onclick="setDeposit(5)">$5</button>
+            <button class="preset-btn" onclick="setDeposit(10)">$10</button>
+            <button class="preset-btn" onclick="setDeposit(25)">$25</button>
+            <button class="preset-btn" onclick="setDeposit(50)">$50</button>
+          </div>
 
-    function depositDemo() {
-      state.balance += 10;
-      updateUI();
-      alert('+$10.00 acreditados');
-    }
+          <p style="font-size: 12px; margin-bottom: 2px;">Recibes: <strong id="calc-usd">$3.00</strong></p>
+          <p style="font-size: 12px; margin-bottom: 4px;">Envías: <strong id="calc-crypto">3.21900000 GRAM</strong></p>
+          <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Mínimo $3.00</p>
 
-    function withdrawDemo() {
-      alert('Conecta tu backend y pasarela de pagos aquí.');
-    }
+          <button class="btn-orange" style="width: 100%; padding: 13px; font-size: 15px;" onclick="createInvoice()">Crear factura</button>
 
-    function shareLink() {
-      const userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : '12345';
-      const url = `https://t.me/share/url?url=https://t.me/golden_egg_farm_bot?start=${userId}&text=¡Únete a Golden Egg Farm!`;
-      if (tg) tg.openTelegramLink(url);
-      else window.open(url, '_blank');
-    }
-
-    function updateUI() {
-      let eggsPerDay = 0;
-      let totalChickens = 0;
-      for (const [id, qty] of Object.entries(state.owned)) {
-        const c = CHICKENS.find(x => x.id === id);
-        eggsPerDay += c.eggsDay * qty;
-        totalChickens += qty;
-      }
-
-      document.getElementById('ui-balance').innerText = `$${state.balance.toFixed(4)}`;
-      document.getElementById('ui-eggs').innerText = Math.floor(state.eggs).toLocaleString();
-      document.getElementById('ui-eggs-usd').innerText = (state.eggs / 100000).toFixed(2);
-      document.getElementById('ui-eggs-day').innerText = eggsPerDay.toLocaleString();
-      document.getElementById('ui-usd-day').innerText = `$${(eggsPerDay / 100000).toFixed(2)}`;
-      document.getElementById('ui-chickens-count').innerText = totalChickens;
-      document.getElementById('ui-corn').innerText = Math.floor(state.corn).toLocaleString();
-
-      const hasCorn = state.corn > 0;
-      document.getElementById('ui-corn-status').innerText = hasCorn ? 'Alimentando bandada' : 'Vacío';
-      document.getElementById('hungry-alert').style.display = hasCorn ? 'none' : 'block';
-      document.getElementById('ui-corn-bar').style.width = Math.min(100, (state.corn / 60000) * 100) + '%';
-    }
-
-    setInterval(() => {
-      let eggsPerDay = 0;
-      for (const [id, qty] of Object.entries(state.owned)) {
-        eggsPerDay += CHICKENS.find(x => x.id === id).eggsDay * qty;
-      }
-      if (eggsPerDay > 0 && state.corn > 0) {
-        const eggsPerSec = eggsPerDay / 86400;
-        const produced = Math.min(state.corn, eggsPerSec);
-        state.eggs += produced;
-        state.corn -= produced;
-        updateUI();
-      }
-    }, 1000);
-
-    function switchTab(tab, el) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      if (el) {
-        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        el.classList.add('active');
-      }
-    }
-
-    function switchSubTab(sub) {
-      document.getElementById('subtab-gallinas').classList.toggle('active', sub === 'gallinas');
-      document.getElementById('subtab-maiz').classList.toggle('active', sub === 'maiz');
-      document.getElementById('shop-gallinas').style.display = sub === 'gallinas' ? 'block' : 'none';
-      document.getElementById('shop-maiz').style.display = sub === 'maiz' ? 'block' : 'none';
-    }
-
-    function openCornShop() {
-      switchTab('tienda', document.querySelectorAll('.nav-item')[1]);
-      switchSubTab('maiz');
-    }
-
-    renderShop();
-    renderStreak();
-    updateUI();
-  </script>
-</body>
-</html>
+          <div id="invoice-box" style="display: none; margin-top: 14px; border-top: 1px solid #EEE; padding-top: 12px; text-align: center;">
+            <p style="font-size: 12px; margin-bottom: 10px;">Envía exactamente este importe a la dirección de abajo, con el memo.</p>
+            <img id="invoice-qr" src="" alt="QR" style="width: 150px; height: 150px; border-radius: 10px; margin-bottom: 10px;">
+            <div style="text-align: left;">
+              <span style="font-size: 10px; font-weight: 700; color: var(--text-muted);">DIRECCIÓN</span>
+              <div class="copy-field">
+                <span id="inv-addr">UQAyGG7Aszqe4c6YHnDxjrWnD6sPeiS01etGKI</span>
+                <button class="copy-mini" onclick="copyText('UQAyGG7Aszqe4c6YHnDxjrWnD6sPeiS01etGKI')">📋</button>
+              </div>
+              <span style="font-size: 10px; fon
