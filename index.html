@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Golden Egg Farm</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-cream: #F8F3E6;
+      --header-olive: #98A37E;
+      --card-white: #FFFFFF;
+      --btn-gold: #D39B43;
+      --btn-orange: #F39200;
+      --btn-mint: #A8DFB9;
+      --text-dark: #2B2620;
+      --text-muted: #7C7365;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-cream); color: var(--text-dark); padding-bottom: 80px; user-select: none; }
+
+    .top-bar {
+      background-color: var(--header-olive);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #6BCB77; border: 2px solid white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 18px;
+    }
+    .brand-title h1 { font-size: 16px; font-weight: 700; color: #1E2418; }
+    .brand-title p { font-size: 11px; color: #2F3826; }
+    .balance-pill {
+      background: white; color: var(--text-dark);
+      padding: 5px 6px 5px 12px; border-radius: 20px;
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 14px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .balance-plus {
+      background: #28C76F; color: white;
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer;
+    }
+
+    .container { padding: 14px; max-width: 480px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .farm-banner {
+      background: linear-gradient(180deg, #56C53A 0%, #2C8C1B 100%);
+      border-radius: 16px; height: 95px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 46px; border: 3px solid white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .sell-btn {
+      width: 100%; background: var(--btn-mint); border: none;
+      border-radius: 14px; padding: 14px; cursor: pointer;
+      color: #1D4D2B; transition: transform 0.1s;
+    }
+    .sell-btn:active { transform: scale(0.98); }
+    .sell-btn h2 { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
+    .sell-btn p { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .min-sell-note { text-align: center; font-size: 11px; font-weight: 600; margin: 8px 0 14px; color: var(--text-dark); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card-white); padding: 10px; border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .stat-card span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .stat-card strong { display: block; font-size: 15px; margin-top: 4px; }
+
+    .card {
+      background: var(--card-white); border-radius: 14px; padding: 14px;
+      margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .feeder-row { display: flex; justify-content: space-between; align-items: center; }
+    .feeder-info { display: flex; align-items: center; gap: 12px; }
+    .feeder-icon { font-size: 34px; }
+    .btn-orange {
+      background: var(--btn-orange); color: white; border: none;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .progress-bar { height: 8px; background: #F0E6D2; border-radius: 6px; margin-top: 12px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--btn-orange); width: 0%; transition: width 0.3s; }
+
+    .alert-box {
+      background: #FBE4E6; border: 1px solid #F3C2C7;
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .alert-box h4 { font-size: 13px; color: #69191F; margin-bottom: 2px; }
+    .alert-box p { font-size: 12px; color: #7C2D33; }
+
+    .streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0; text-align: center; }
+    .streak-day { background: #FAF6EC; border-radius: 8px; padding: 6px 2px; font-size: 10px; border: 1px solid #ECE3D0; }
+    .btn-claim {
+      width: 100%; padding: 12px; border-radius: 10px; border: none;
+      background: #28C76F; color: white; font-weight: 700; cursor: pointer;
+    }
+    .btn-claim:disabled { background: #CFCBC2; cursor: not-allowed; }
+
+    .sub-tabs { display: flex; background: #EFE8D8; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+    .sub-tab {
+      flex: 1; text-align: center; padding: 8px; border-radius: 9px;
+      font-weight: 700; font-size: 14px; cursor: pointer; color: var(--text-muted);
+    }
+    .sub-tab.active { background: white; color: var(--btn-orange); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+    .chickens-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .chicken-card {
+      background: white; border-radius: 14px; padding: 12px; text-align: center;
+      position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .badge-roi {
+      position: absolute; top: 8px; right: 8px; background: #E3F7EA;
+      color: #1F8E49; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 8px;
+    }
+    .badge-count {
+      position: absolute; top: 8px; left: 8px; background: var(--btn-orange);
+      color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 8px;
+    }
+    .chicken-img { font-size: 46px; margin: 14px 0 8px; }
+    .chicken-card h3 { font-size: 14px; margin-bottom: 4px; }
+    .chicken-prod { font-size: 12px; font-weight: 600; }
+    .chicken-usd { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+    .btn-buy {
+      width: 100%; background: var(--btn-gold); color: white; border: none;
+      padding: 9px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    .corn-item {
+      background: white; border-radius: 14px; padding: 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .corn-item .btn-buy { width: auto; padding: 9px 16px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: white;
+      display: flex; justify-content: space-around; padding: 8px 0 12px;
+      border-top: 1px solid #EAE2D3; z-index: 100;
+    }
+    .nav-item { text-align: center; font-size: 11px; color: var(--text-muted); cursor: pointer; padding: 4px 14px; border-radius: 12px; }
+    .nav-item.active { background: #FDF3E1; color: var(--btn-orange); font-weight: 700; }
+    .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-logo">G</div>
+      <div class="brand-title">
+        <h1>Golden Egg Farm</h1>
+        <p>Las gallinas ponen, tú ganas</p>
+      </div>
+    </div>
+    <div class="balance-pill" onclick="switchTab('wallet', document.querySelectorAll('.nav-item')[2])">
+      <span id="ui-balance">$1.5000</span>
+      <div class="balance-plus">+</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="tab-granja" class="section active">
+      <div class="farm-banner">🐓 🐥 🐔</div>
+
+      <button class="sell-btn" onclick="sellEggs()">
+        <h2>VENDER HUEVOS</h2>
+        <p>🥚 <span id="ui-eggs">0</span> → +$<span id="ui-eggs-usd">0.00</span></p>
+      </button>
+      <div class="min-sell-note">Vende desde 1,000 huevos</div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Huevos / día</span>
+          <strong>🥚 <span id="ui-eggs-day">0</span></strong>
+        </div>
+        <div class="stat-card">
+          <span>Ganancia / día</span>
+          <strong id="ui-usd-day">$0.00</strong>
+        </div>
+        <div class="stat-card">
+          <span>Gallinas</span>
+          <strong id="ui-chickens-count">0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="feeder-row">
+          <div class="feeder-info">
+            <div class="feeder-icon">🌽</div>
+            <div>
+              <span style="font-size: 11px; font-weight: 700; color: var(--text-muted);">COMEDERO</span>
+              <h3 id="ui-corn" style="font-size: 20px;">0</h3>
+              <span id="ui-corn-status" style="font-size: 12px; color: var(--text-muted);">Vacío</span>
+            </div>
+          </div>
+          <button class="btn-orange" onclick="openCornShop()">Dar de comer</button>
+        </div>
+        <div class="progress-bar"><div id="ui-corn-bar" class="progress-fill"></div></div>
+      </div>
+
+      <div id="hungry-alert" class="alert-box">
+        <h4>¡Tus gallinas tienen hambre!</h4>
+        <p>Están dormidas y no ponen. Compra maíz para despertarlas.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 15px;">Maíz diario</h3>
+        <p style="font-size: 12px; color: var(--text-muted);">Vuelve cada día: la racha crece</p>
+        <div class="streak-grid" id="streak-grid"></div>
+        <button id="btn-daily-corn" class="btn-claim" onclick="claimDailyCorn()">Reclamar +5,000 🌽</button>
+      </div>
+    </div>
+
+    <div id="tab-tienda" class="section">
+      <div class="sub-tabs">
+        <div id="subtab-gallinas" class="sub-tab active" onclick="switchSubTab('gallinas')">Gallinas</div>
+        <div id="subtab-maiz" class="sub-tab" onclick="switchSubTab('maiz')">Maíz</div>
+      </div>
+
+      <div id="shop-gallinas">
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          Cada gallina pone huevos todos los días mientras tenga maíz. Puedes comprar la misma una y otra vez.
+        </p>
+        <div class="chickens-grid" id="chickens-list"></div>
+      </div>
+
+      <div id="shop-maiz" style="display: none;">
+        <div id="corn-list"></div>
+      </div>
+    </div>
+
+    <div id="tab-wallet" class="section">
+      <div class="card">
+        <h3>Tu Billetera</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin: 6px 0 14px;">Deposita saldo de prueba o prepara tu pasarela de pagos.</p>
+        <button class="btn-buy" style="background: #28C76F; margin-bottom: 8px;" onclick="depositDemo()">+ Simular Depósito ($10.00)</button>
+        <button class="btn-buy" style="background: var(--text-dark);" onclick="withdrawDemo()">Retirar Ganancias</button>
+      </div>
+    </div>
+
+    <div id="tab-amigos" class="section">
+      <div class="card">
+        <h3>Invita Amigos</h3>
+        <p style="font-size: 13px; color: var(--text-muted); margin: 6px 0 14px;">Comparte tu enlace para invitar jugadores a tu granja.</p>
+        <button class="btn-orange" style="width: 100%;" onclick="shareLink()">Compartir enlace de invitación</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('granja', this)">
+      <span class="nav-icon">🏠</span>Granja
+    </div>
+    <div class="nav-item" onclick="switchTab('tienda', this)">
+      <span class="nav-icon">🧺</span>Tienda
+    </div>
+    <div class="nav-item" onclick="switchTab('wallet', this)">
+      <span class="nav-icon">👛</span>Wallet
+    </div>
+    <div class="nav-item" onclick="switchTab('amigos', this)">
+      <span class="nav-icon">🐥</span>Amigos
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
+
+    const CHICKENS = [
+      { id: 'chick', name: 'Little Chick', emoji: '🐥', price: 0.50, eggsDay: 2000, roi: '4%' },
+      { id: 'speckled', name: 'Speckled Hen', emoji: '🐔', price: 1.00, eggsDay: 6000, roi: '6%' },
+      { id: 'leghorn', name: 'Brown Leghorn', emoji: '🐓', price: 2.50, eggsDay: 22500, roi: '9%' },
+      { id: 'silkie', name: 'Silkie', emoji: '🐩', price: 5.00, eggsDay: 45000, roi: '9%' },
+      { id: 'rhode', name: 'Rhode Island Red', emoji: '🦃', price: 10.00, eggsDay: 100000, roi: '10%' },
+      { id: 'plymouth', name: 'Plymouth Rock', emoji: '🦅', price: 25.00, eggsDay: 275000, roi: '11%' },
+      { id: 'queen', name: 'Barnyard Queen', emoji: '👑', price: 50.00, eggsDay: 600000, roi: '12%' },
+      { id: 'maran', name: 'Copper Maran', emoji: '🔥', price: 100.00, eggsDay: 1200000, roi: '12%' },
+      { id: 'polish', name: 'Crested Polish', emoji: '🎩', price: 250.00, eggsDay: 3250000, roi: '13%' },
+      { id: 'diamond', name: 'Diamond Hen', emoji: '💎', price: 500.00, eggsDay: 6500000, roi: '13%' },
+      { id: 'phoenix', name: 'Royal Phoenix', emoji: '🐦‍🔥', price: 1000.00, eggsDay: 14000000, roi: '14%' },
+      { id: 'goose', name: 'Golden Goose', emoji: '🦢', price: 2500.00, eggsDay: 37500000, roi: '15%' }
+    ];
+
+    const CORN_PACKS = [
+      { name: 'Corn Bag', amount: 60000, price: 0.50 },
+      { name: 'Corn Sack', amount: 275000, price: 1.60 },
+      { name: 'Corn Big Sack', amount: 650000, price: 4.00 },
+      { name: 'Corn Silo', amount: 4000000, price: 15.00 }
+    ];
+
+    let state = {
+      balance: 1.50,
+      eggs: 0,
+      corn: 0,
+      owned: {},
+      dailyClaimed: false
+    };
+
+    function renderShop() {
+      const cList = document.getElementById('chickens-list');
+      cList.innerHTML = CHICKENS.map(c => {
+        const count = state.owned[c.id] || 0;
+        const usdDay = (c.eggsDay / 100000).toFixed(2);
+        return `
+          <div class="chicken-card">
+            ${count > 0 ? `<div class="badge-count">x${count}</div>` : ''}
+            <div class="badge-roi">${c.roi}/día</div>
+            <div class="chicken-img">${c.emoji}</div>
+            <h3>${c.name}</h3>
+            <div class="chicken-prod">🥚 ${c.eggsDay.toLocaleString()}/día</div>
+            <div class="chicken-usd">≈ $${usdDay}/día</div>
+            <button class="btn-buy" onclick="buyChicken('${c.id}')">$${c.price.toFixed(2)}</button>
+          </div>
+        `;
+      }).join('');
+
+      const mList = document.getElementById('corn-list');
+      mList.innerHTML = CORN_PACKS.map((p, idx) => `
+        <div class="corn-item">
+          <div>
+            <h4>${p.name}</h4>
+            <p style="color: var(--btn-orange); font-weight: 700; font-size: 13px;">+🌽 ${p.amount.toLocaleString()}</p>
+          </div>
+          <button class="btn-buy" onclick="buyCorn(${idx})">$${p.price.toFixed(2)}</button>
+        </div>
+      `).join('');
+    }
+
+    function renderStreak() {
+      const grid = document.getElementById('streak-grid');
+      let html = '';
+      for (let i = 1; i <= 7; i++) {
+        html += `<div class="streak-day">Día ${i}<br>🌽<br><b>5,000</b></div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function buyChicken(id) {
+      const chicken = CHICKENS.find(c => c.id === id);
+      if (state.balance < chicken.price) return alert('Saldo insuficiente. Deposita en Wallet.');
+      state.balance -= chicken.price;
+      state.owned[id] = (state.owned[id] || 0) + 1;
+      updateUI();
+      renderShop();
+    }
+
+    function buyCorn(idx) {
+      const pack = CORN_PACKS[idx];
+      if (state.balance < pack.price) return alert('Saldo insuficiente.');
+      state.balance -= pack.price;
+      state.corn += pack.amount;
+      updateUI();
+    }
+
+    function claimDailyCorn() {
+      if (state.dailyClaimed) return;
+      state.corn += 5000;
+      state.dailyClaimed = true;
+      const btn = document.getElementById('btn-daily-corn');
+      btn.disabled = true;
+      btn.innerText = 'Reclamado hoy ✔';
+      updateUI();
+    }
+
+    function sellEggs() {
+      if (state.eggs < 1000) return alert('Necesitas al menos 1,000 huevos para vender.');
+      const earned = state.eggs / 100000;
+      state.balance += earned;
+      state.eggs = 0;
+      updateUI();
+    }
+
+    function depositDemo() {
+      state.balance += 10;
+      updateUI();
+      alert('+$10.00 acreditados');
+    }
+
+    function withdrawDemo() {
+      alert('Conecta tu backend y pasarela de pagos aquí.');
+    }
+
+    function shareLink() {
+      const userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : '12345';
+      const url = `https://t.me/share/url?url=https://t.me/golden_egg_farm_bot?start=${userId}&text=¡Únete a Golden Egg Farm!`;
+      if (tg) tg.openTelegramLink(url);
+      else window.open(url, '_blank');
+    }
+
+    function updateUI() {
+      let eggsPerDay = 0;
+      let totalChickens = 0;
+      for (const [id, qty] of Object.entries(state.owned)) {
+        const c = CHICKENS.find(x => x.id === id);
+        eggsPerDay += c.eggsDay * qty;
+        totalChickens += qty;
+      }
+
+      document.getElementById('ui-balance').innerText = `$${state.balance.toFixed(4)}`;
+      document.getElementById('ui-eggs').innerText = Math.floor(state.eggs).toLocaleString();
+      document.getElementById('ui-eggs-usd').innerText = (state.eggs / 100000).toFixed(2);
+      document.getElementById('ui-eggs-day').innerText = eggsPerDay.toLocaleString();
+      document.getElementById('ui-usd-day').innerText = `$${(eggsPerDay / 100000).toFixed(2)}`;
+      document.getElementById('ui-chickens-count').innerText = totalChickens;
+      document.getElementById('ui-corn').innerText = Math.floor(state.corn).toLocaleString();
+
+      const hasCorn = state.corn > 0;
+      document.getElementById('ui-corn-status').innerText = hasCorn ? 'Alimentando bandada' : 'Vacío';
+      document.getElementById('hungry-alert').style.display = hasCorn ? 'none' : 'block';
+      document.getElementById('ui-corn-bar').style.width = Math.min(100, (state.corn / 60000) * 100) + '%';
+    }
+
+    setInterval(() => {
+      let eggsPerDay = 0;
+      for (const [id, qty] of Object.entries(state.owned)) {
+        eggsPerDay += CHICKENS.find(x => x.id === id).eggsDay * qty;
+      }
+      if (eggsPerDay > 0 && state.corn > 0) {
+        const eggsPerSec = eggsPerDay / 86400;
+        const produced = Math.min(state.corn, eggsPerSec);
+        state.eggs += produced;
+        state.corn -= produced;
+        updateUI();
+      }
+    }, 1000);
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (el) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+      }
+    }
+
+    function switchSubTab(sub) {
+      document.getElementById('subtab-gallinas').classList.toggle('active', sub === 'gallinas');
+      document.getElementById('subtab-maiz').classList.toggle('active', sub === 'maiz');
+      document.getElementById('shop-gallinas').style.display = sub === 'gallinas' ? 'block' : 'none';
+      document.getElementById('shop-maiz').style.display = sub === 'maiz' ? 'block' : 'none';
+    }
+
+    function openCornShop() {
+      switchTab('tienda', document.querySelectorAll('.nav-item')[1]);
+      switchSubTab('maiz');
+    }
+
+    renderShop();
+    renderStreak();
+    updateUI();
+  </script>
+</body>
+</html>
